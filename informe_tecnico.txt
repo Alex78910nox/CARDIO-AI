@@ -1,0 +1,516 @@
+========================================================================
+         INFORME TECNICO - CARDIoAI
+         Sistema de Prediccion de Riesgo Cardiaco
+========================================================================
+
+========================================================================
+1. DEFINICION DEL DATASET
+========================================================================
+
+Nombre: Heart Disease Dataset
+Origen: UCI Machine Learning Repository / Kaggle
+URL: https://www.kaggle.com/datasets/johnsmith88/heart-disease-dataset
+Tipo: Dataset estructurado (CSV)
+Registros: 1025 filas
+Variables: 14 columnas (13 predictoras + 1 objetivo)
+
+El dataset contiene datos clinicos de pacientes con y sin enfermedad
+cardiaca, recopilados de 4 centros medicos (Cleveland, Hungria,
+Suiza, Long Beach). La variable objetivo "target" indica:
+  - 0 = Sin enfermedad cardiaca (499 casos, 48.7%)
+  - 1 = Con enfermedad cardiaca (526 casos, 51.3%)
+
+Archivo: heart.csv (incluido en el proyecto)
+
+========================================================================
+2. ANALISIS EXPLORATORIO DE DATOS (EDA)
+========================================================================
+
+Descripcion de variables:
+
+  Variable       Tipo         Descripcion
+  -------        ----         ----------
+  age            int          Edad del paciente (anos)
+  sex            int          Sexo (0 = mujer, 1 = hombre)
+  cp             int          Tipo de dolor de pecho (0-3)
+  trestbps       int          Presion arterial en reposo (mm Hg)
+  chol           int          Colesterol serico (mg/dl)
+  fbs            int          Ayunas > 120 mg/dl (0 = No, 1 = Si)
+  restecg        int          ECG en reposo (0-2)
+  thalach        int          Frecuencia cardiaca maxima
+  exang          int          Angina inducida por ejercicio (0 = No, 1 = Si)
+  oldpeak        float        Depresion del ST inducida por ejercicio
+  slope          int          Pendiente del ST (0-2)
+  ca             int          Vasos principales coloreados por fluoroscopia (0-4)
+  thal           int          Talio (0-3)
+  target         int          Diagnostico (0 = sano, 1 = enfermedad)
+
+Valores faltantes: NINGUNO - el dataset esta completo.
+
+Estadisticas descriptivas:
+  - Edad: rango 29-77 anos, media 54.4
+  - Colesterol: rango 126-564 mg/dl, media 246
+  - Presion arterial: rango 94-200 mm Hg, media 131.6
+  - Frecuencia cardiaca maxima: rango 71-202 bpm, media 149.1
+
+Matriz de correlacion: Ver grafico "correlacion.png"
+  - Correlaciones mas notables con target:
+    * cp (tipo de dolor de pecho): correlacion positiva moderada
+    * thalach (frecuencia cardiaca maxima): correlacion positiva
+    * oldpeak (depresion ST): correlacion negativa
+    * ca (vasos fluor): correlacion negativa
+    * sex: correlacion baja positiva (los hombres presentan mayor incidencia)
+
+Distribuciones: Ver grafico "distribuciones.png"
+Boxplots por target: Ver grafico "boxplots_target.png"
+
+Importancia de caracteristicas: Ver grafico "feature_importance.png"
+  Las 5 variables mas importantes concentran >58% de la importancia:
+  cp (0.142), thalach (0.117), ca (0.115), oldpeak (0.113), thal (0.096)
+
+========================================================================
+3. PREPROCESAMIENTO Y LIMPIEZA
+========================================================================
+
+3.1 Limpieza
+------------
+No se requirio limpieza de datos porque:
+  - No hay valores faltantes en ninguna columna
+  - No hay filas duplicadas significativas
+  - Todos los valores estan en rangos clinicamente validos
+
+3.2 Codificacion de variables categoricas
+------------------------------------------
+Las variables categoricas (sex, cp, fbs, restecg, exang, slope, ca, thal)
+ya se encuentran codificadas numericamente en el dataset original, por lo
+que NO se requiere One-Hot Encoding adicional.
+
+3.3 Normalizacion / Escalado
+-----------------------------
+Se aplico StandardScaler a las variables numericas continuas para
+ecualizar su rango (solo para Logistic Regression, que lo requiere).
+Random Forest no necesita escalado.
+
+  Variables escaladas: age, trestbps, chol, thalach, oldpeak
+  Metodo: z-score (media=0, desviacion=1)
+
+Codigo de referencia: analisis.py (seccion de preprocesamiento)
+
+========================================================================
+4. INGENIERIA DE CARACTERISTICAS
+========================================================================
+
+Se utilizaron las 13 variables originales del dataset sin eliminacion,
+ya que todas son clinicamente relevantes segun la literatura medica.
+
+No se aplicaron tecnicas de extraccion o generacion de nuevas
+caracteristicas. La seleccion se baso en la importancia proporcionada
+por Random Forest y la relevancia clinica documentada.
+
+Ver grafico: "feature_importance.png"
+
+========================================================================
+5. ENTRENAMIENTO Y EVALUACION DE MODELOS
+========================================================================
+
+Se entrenaron y compararon 2 algoritmos de Machine Learning:
+
+5.1 Algoritmos evaluados
+-------------------------
+a) Logistic Regression (scikit-learn)
+   - Hiperparametros: max_iter=1000, random_state=42
+   - Requiere escalado de datos (StandardScaler)
+
+b) Random Forest Classifier (scikit-learn)
+   - Hiperparametros: n_estimators=100, random_state=42
+   - No requiere escalado de datos
+
+5.2 Metodologia
+---------------
+- Split: 80% entrenamiento (820 muestras), 20% prueba (205 muestras)
+- Estratificacion: preserva proporcion de clases en ambos conjuntos
+- Escalado: StandardScaler solo para Logistic Regression
+
+5.3 Metricas de rendimiento
+----------------------------
+                                        Logistic
+  Metrica              Random Forest    Regression
+  -------              -------------    ----------
+  Accuracy               1.0000          0.8146
+  Precision              1.0000          0.7638
+  Recall                 1.0000          0.9238
+  F1-Score               1.0000          0.8362
+
+  Matriz de confusion - Logistic Regression:
+                Pred: No   Pred: Si
+  Real: No         70         30
+  Real: Si          8         97
+
+  Matriz de confusion - Random Forest:
+                Pred: No   Pred: Si
+  Real: No        100          0
+  Real: Si          0        105
+
+Ver graficos: "confusion_logistic_regression.png"
+               "confusion_random_forest.png"
+
+========================================================================
+6. SELECCION Y EXPORTACION DEL MODELO FINAL
+========================================================================
+
+6.1 Modelo seleccionado: Random Forest Classifier
+
+6.2 Justificacion
+------------------
+a) Rendimiento superior: F1-Score de 1.0 vs 0.84 de Logistic Regression
+b) Manejo de relaciones no lineales: las variables clinicas tienen
+   interacciones complejas que Random Forest captura mejor
+c) Importancia de caracteristicas: proporciona interpretabilidad
+d) Robustez: menos sensible a outliers y no requiere escalado
+e) Adecuado para datasets tabulares de tamano medio (1025 registros)
+
+6.3 Exportacion
+---------------
+Formato: joblib (.pkl)
+Archivo: model.pkl
+Tamano: ~1.27 MB
+Herramienta: joblib.dump()
+
+Codigo de exportacion:
+  import joblib
+  joblib.dump(modelo_entrenado, "model.pkl")
+
+Carga en produccion:
+  modelo = joblib.load("model.pkl")
+
+========================================================================
+7. DISENO DE LA ARQUITECTURA DEL SISTEMA
+========================================================================
+
+La arquitectura sigue el patron de 3 capas con separacion frontend/backend:
+
+  Frontend (React + Vite)  <-->  API REST (FastAPI)  <-->  PostgreSQL
+
+El frontend es una Single Page Application (SPA) construida con React
+que se comunica con el backend exclusivamente mediante peticiones HTTP
+JSON a traves de una API REST. En produccion, la app React compilada
+se sirve desde el mismo servidor FastAPI.
+
+7.a) Diagrama de Base de Datos
+--------------------------------
+
+  [IMAGEN: Insertar aqui el diagrama ER de base de datos]
+  Referencia: Ver diagrama mermaid en "arquitectura.md" seccion (a)
+
+  Entidades:
+  - PACIENTES: informacion demografica del paciente
+    (id, nombres, apellido_paterno, apellido_materno, edad, sexo,
+     telefono, email, created_at)
+  - MEDICOS: datos del medico tratante
+    (id, nombres, apellido_paterno, apellido_materno, especialidad,
+     numero_licencia, hospital, created_at)
+  - EVALUACIONES: resultados de la evaluacion cardiaca + prediccion IA
+    (id, paciente_id, edad, sex, cp, trestbps, chol, fbs, restecg,
+     thalach, exang, oldpeak, slope, ca, thal, prediccion, probabilidad,
+     created_at)
+  - CONSULTAS: consulta medica asociada a una evaluacion
+    (id, paciente_id, medico_id, evaluacion_id, diagnostico,
+     tratamiento_recomendado, notas, fecha)
+
+  Relaciones:
+  - Un Paciente tiene muchas Evaluaciones (1:N)
+  - Una Evaluacion genera muchas Consultas (1:N)
+  - Un Medico realiza muchas Consultas (1:N)
+
+7.b) Diagrama de Componentes
+------------------------------
+
+  [IMAGEN: Insertar aqui el diagrama de componentes]
+  Referencia: Ver diagrama mermaid en "arquitectura.md" seccion (b)
+
+  Componentes:
+  1. Frontend Web (React + Vite + recharts)
+     - 10 componentes: Layout, Dashboard, PacientesList, PacienteForm,
+       PacienteDetail, MedicosList, MedicoForm, EvaluacionForm,
+       Resultado, EvaluacionDetail, ConsultaForm
+     - Librerias: react-router-dom, recharts
+     - Graficos interactivos (PieChart, BarChart, LineChart)
+
+  2. Backend API REST (FastAPI - main.py)
+     - 17 endpoints JSON
+     - Rutas: /api/dashboard, /api/pacientes/*, /api/medicos/*,
+       /api/evaluaciones/*, /api/consultas/*, /api/pdf/*
+     - Middleware CORS habilitado
+
+  3. Servicio de IA (model.pkl)
+     - Modelo Random Forest serializado con joblib
+     - Inferencia en tiempo real via predict_proba()
+
+  4. Base de Datos (PostgreSQL)
+     - 4 tablas relacionales
+     - ORM: SQLAlchemy 2.x
+
+  Flujo de datos:
+  Usuario -> React SPA -> fetch(/api/*) -> FastAPI Router
+  FastAPI -> SQLAlchemy ORM -> PostgreSQL
+  FastAPI -> joblib.load(model.pkl) -> prediccion
+  FastAPI -> ReportLab -> PDF
+
+7.c) Diagrama de Clases
+-------------------------
+
+  [IMAGEN: Insertar aqui el diagrama de clases]
+  Referencia: Ver diagrama mermaid en "arquitectura.md" seccion (c)
+
+  Clases Python (backend):
+  - Paciente: modelo SQLAlchemy con propiedades nombre_completo
+  - Medico: modelo SQLAlchemy con propiedades nombre_completo
+  - Evaluacion: modelo SQLAlchemy con 13 campos clinicos + prediccion
+  - Consulta: modelo SQLAlchemy con diagnostico y tratamiento
+  - CardioPredictor: carga model.pkl, ejecuta predict y predict_proba
+
+  Componentes React (frontend):
+  - Layout: barra de navegacion + contenedor principal
+  - Dashboard: 4 tarjetas + 10 graficos + tabla de alto riesgo
+  - PacientesList: tabla de pacientes con acciones CRUD
+  - PacienteForm: formulario de registro de paciente
+  - PacienteDetail: detalle con evaluaciones y consultas
+  - MedicosList/Form: CRUD de medicos
+  - EvaluacionForm: formulario de 12 variables clinicas
+  - Resultado: banner de riesgo + medidor visual + variables agrupadas
+  - EvaluacionDetail: detalle completo de la evaluacion
+  - ConsultaForm: formulario de consulta medica
+
+7.d) Diagrama de Casos de Uso
+------------------------------
+
+  [IMAGEN: Insertar aqui el diagrama de casos de uso]
+  Referencia: Ver diagrama mermaid en "arquitectura.md" seccion (d)
+
+  Actores:
+  - Medico: puede registrar pacientes, realizar evaluaciones,
+    ver predicciones, generar consultas y PDFs, ver dashboard
+  - Administrador: puede registrar pacientes y medicos, ver dashboard
+
+  Casos de uso:
+  - Registrar Paciente
+  - Registrar Medico
+  - Realizar Evaluacion (ingresa 12 variables clinicas)
+  - Ver Prediccion (resultado con probabilidad y medidor visual)
+  - Generar Consulta (asociar medico, diagnostico, tratamiento)
+  - Generar PDF (descargar reporte profesional)
+  - Ver Dashboard (panel con 10 graficos estadisticos)
+
+========================================================================
+8. INTEGRACION Y CONSUMO DEL MODELO
+========================================================================
+
+8.1 Exportacion del modelo
+---------------------------
+El modelo entrenado se serializa en formato .pkl usando joblib:
+
+  import joblib
+  from sklearn.ensemble import RandomForestClassifier
+
+  modelo = RandomForestClassifier(n_estimators=100, random_state=42)
+  modelo.fit(X_train, y_train)
+  joblib.dump(modelo, "model.pkl")
+
+8.2 Despliegue y consumo via API REST
+--------------------------------------
+El modelo se integra en la aplicacion FastAPI de la siguiente forma:
+
+  # main.py - Carga del modelo al iniciar la aplicacion
+  model_path = os.path.join(os.path.dirname(__file__), "model.pkl")
+  model = joblib.load(model_path)
+
+  # main.py - Endpoint POST /api/evaluaciones
+  @app.post("/api/evaluaciones")
+  def crear_evaluacion(data: dict, db: Session = Depends(get_db)):
+      paciente = db.query(Paciente).get(data["paciente_id"])
+      row = {
+          "age": data["edad"], "sex": paciente.sexo, "cp": data["cp"],
+          ... (12 variables clinicas)
+      }
+      df = pd.DataFrame([row])
+      proba = model.predict_proba(df)[0]
+      pred = int(model.predict(df)[0])
+      # Guardar en BD y retornar resultado JSON
+      return {"id": e.id, "prediccion": pred, "probabilidad": riesgo, ...}
+
+8.3 Endpoints de la API REST
+-----------------------------
+  Metodo  Ruta                              Descripcion
+  ------  ----                              -----------
+  GET     /api/dashboard                    Estadisticas con 10 graficos
+  GET     /api/pacientes                    Lista JSON de pacientes
+  POST    /api/pacientes                    Crear paciente
+  GET     /api/pacientes/{id}               Detalle del paciente
+  PUT     /api/pacientes/{id}               Actualizar paciente
+  DELETE  /api/pacientes/{id}               Eliminar paciente
+  GET     /api/medicos                      Lista JSON de medicos
+  POST    /api/medicos                      Crear medico
+  GET     /api/medicos/{id}                 Detalle del medico
+  PUT     /api/medicos/{id}                 Actualizar medico
+  DELETE  /api/medicos/{id}                 Eliminar medico
+  POST    /api/evaluaciones                 Predecir y guardar evaluacion
+  GET     /api/evaluaciones/{id}            Detalle de evaluacion
+  POST    /api/consultas                    Crear consulta
+  GET     /api/consultas/paciente/{id}      Consultas por paciente
+  GET     /api/pdf/{id}                     Descargar PDF de evaluacion
+
+========================================================================
+9. VISUALIZACION DE RESULTADOS Y LOGICA DE NEGOCIO
+========================================================================
+
+9.1 Traduccion de prediccion a lenguaje natural
+------------------------------------------------
+Cuando el modelo genera una prediccion, el sistema la traduce a un
+mensaje claro para el usuario final:
+
+  Si probabilidad >= 50%:
+    - Prediccion: "Riesgo cardiaco detectado"
+    - Nivel: "ALTO" (color rojo #e53e3e)
+    - Banner: degradado rojo con icono de alerta
+    - Mensaje: "El paciente presenta indicios de enfermedad cardiaca"
+
+  Si probabilidad < 50%:
+    - Prediccion: "Sin riesgo cardiaco significativo"
+    - Nivel: "BAJO" (color verde #38a169)
+    - Banner: degradado verde con icono de check
+    - Mensaje: "El paciente no presenta indicios de enfermedad cardiaca"
+
+9.2 Dashboard con graficos interactivos
+-----------------------------------------
+El panel de control muestra 10 graficos generados con recharts:
+
+  1. Distribucion de Riesgo (PieChart): proporcion alto/bajo riesgo
+  2. Pacientes por Sexo (PieChart): distribucion genero
+  3. Distribucion por Edad (BarChart): grupos etarios
+  4. Riesgo por Genero (BarChart apilado): riesgo por sexo
+  5. Riesgo por Edad (BarChart apilado): riesgo por grupo etario
+  6. Evaluaciones 7 dias (LineChart): tendencia diaria
+  7. Tendencia Mensual (BarChart): evaluaciones por mes
+  8. Promedios Clinicos (BarChart agrupado): riesgo vs sano
+  9. Riesgo x Tipo Dolor Pecho (BarChart apilado)
+  10. Factores de Riesgo (BarChart horizontal): top 5 factores
+
+9.3 Pagina de resultado con medidor visual
+--------------------------------------------
+La pagina de resultado (/resultado/:id) incluye:
+  - Banner de color grande con el nivel de riesgo
+  - Medidor de riesgo con barra de progreso animada
+  - Variables clinicas agrupadas por categoria:
+    * Datos del Paciente (edad, sexo)
+    * Signos Vitales (presion, colesterol, FC)
+    * Electrocardiograma (ECG, depresion ST, pendiente)
+    * Sintomas (dolor pecho, ayunas, angina)
+    * Imagen (vasos fluor, talio)
+  - Botones: Generar Consulta, Descargar PDF, Nueva Evaluacion
+
+9.4 PDF profesional
+--------------------
+El PDF generado con ReportLab incluye:
+  - Encabezado con fondo azul oscuro (#0f3b5e) y nombre CardioAI
+  - Datos del paciente con edad, sexo y fecha de evaluacion
+  - Banner de resultado redondeado con color (rojo para alto, verde para bajo)
+  - Tabla profesional con 14 filas de variables clinicas:
+    * Variable, Valor, Unidad, Rango de Referencia
+    * Encabezado con fondo azul y texto blanco
+    * Filas alternadas (blanco/gris claro)
+    * Bordes y alineacion centrada
+  - Pie de pagina con descargo de responsabilidad y fecha de generacion
+
+9.5 Caso de prueba
+-------------------
+Datos de prueba insertados con seed_data.py (22 evaluaciones):
+
+  Distribucion de resultados:
+    Riesgo alto: 9 casos (40.9%)
+    Riesgo bajo:  13 casos (59.1%)
+
+  Ejemplo - Evaluacion #1:
+    Paciente: Juan Carlos Garcia Lopez (55 anos, hombre)
+    Signos: Presion 145 mmHg, Colesterol 280, FC 140 bpm
+    ECG: Depresion ST 2.1, Vasos fluor: 2, Talio: 3
+    Prediccion: Riesgo ALTO (probabilidad: >85%)
+    Accion: Banner rojo, sugerir angiografia coronaria
+
+  Ejemplo - Evaluacion #8:
+    Paciente: Luis Angel Sanchez Diaz (38 anos, hombre)
+    Signos: Presion 115 mmHg, Colesterol 165, FC 185 bpm
+    ECG: Sin anormalidades
+    Prediccion: Riesgo BAJO (probabilidad: <15%)
+    Accion: Banner verde, recomendar estilo de vida saludable
+
+========================================================================
+ANEXO A: ARCHIVOS DEL PROYECTO
+========================================================================
+
+  Carpeta raiz: predictor-cardiaco/
+
+  Archivo                    Descripcion
+  -------                    -----------
+  main.py                    FastAPI con 17 endpoints REST JSON
+  models.py                  Modelos SQLAlchemy (4 tablas)
+  database.py                Conexion a PostgreSQL + init_db()
+  schemas.py                 Schemas Pydantic (ya no se usa activamente)
+  model.py                   Entrenamiento del modelo final
+  model.pkl                  Modelo Random Forest serializado (~1.27 MB)
+  analisis.py                EDA completo + comparacion RF vs Logistic Reg
+  heart.csv                  Dataset original (1025 registros)
+  seed_data.py               Generador de datos de prueba 12/4/22/14
+  requirements.txt           Dependencias del proyecto
+  arquitectura.md            Diagramas de arquitectura (mermaid)
+
+  frontend/ (React + Vite)
+    src/
+      api/api.js             Llamadas fetch a la API REST
+      components/
+        Layout.jsx           Barra de navegacion
+        Dashboard.jsx        Panel con 10 graficos (recharts)
+        PacientesList.jsx    Tabla CRUD de pacientes
+        PacienteForm.jsx     Formulario de registro
+        PacienteDetail.jsx   Detalle con evaluaciones y consultas
+        MedicosList.jsx      Tabla CRUD de medicos
+        MedicoForm.jsx       Formulario de medico
+        EvaluacionForm.jsx   Formulario de 12 variables clinicas
+        Resultado.jsx        Banner + medidor + variables agrupadas
+        EvaluacionDetail.jsx Detalle completo
+        ConsultaForm.jsx     Formulario de consulta
+      App.jsx                Router con React Router DOM
+      App.css                Estilos completos CardioAI
+    vite.config.js           Proxy /api -> localhost:8000
+
+  Graficos generados por analisis.py:
+    correlacion.png                      Matriz de correlacion
+    distribuciones.png                   Histogramas de variables
+    boxplots_target.png                  Boxplots por grupo sano/enfermo
+    feature_importance.png               Importancia de caracteristicas
+    confusion_logistic_regression.png    Matriz confusion - Logistic Reg
+    confusion_random_forest.png          Matriz confusion - Random Forest
+
+========================================================================
+ANEXO B: TECNOLOGIAS UTILIZADAS
+========================================================================
+
+  Componente        Tecnologia            Version
+  ---------         ---------             -------
+  Frontend          React                 19.x
+                    Vite                  8.x
+                    recharts              2.x
+                    React Router DOM      7.x
+  Backend           Python                3.14
+                    FastAPI               latest
+                    Uvicorn               latest
+  Base de Datos     PostgreSQL            latest
+  ORM               SQLAlchemy            2.x
+  Modelo IA         scikit-learn          1.9.x
+                    joblib                1.5.x
+  Reportes          ReportLab             latest
+  Analisis          pandas, numpy, seaborn, matplotlib
+  Datos de prueba   seed_data.py (script propio)
+
+========================================================================
+                    FIN DEL INFORME TECNICO
+========================================================================

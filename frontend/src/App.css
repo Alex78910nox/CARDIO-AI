@@ -1,0 +1,111 @@
+/* ── Layout ── */
+.header {
+  background: linear-gradient(135deg, #0f3b5e 0%, #1a5a8a 100%);
+  color: #fff; padding: 0 2rem; height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 2px 12px rgba(15,59,94,0.3);
+  position: sticky; top: 0; z-index: 100;
+}
+.header h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.5px; }
+.header h1 span { color: #ff6b6b; }
+.header nav { display: flex; gap: 0.25rem; }
+.header nav a {
+  color: rgba(255,255,255,0.75); padding: 0.5rem 1rem; border-radius: 8px;
+  font-size: 0.9rem; font-weight: 500; transition: all 0.2s;
+}
+.header nav a:hover, .header nav a.active { color: #fff; background: rgba(255,255,255,0.12); }
+.main { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+/* ── Cards ── */
+.card { background: #fff; border-radius: 16px; padding: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.06); transition: box-shadow 0.2s; }
+.card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+
+/* ── Dashboard ── */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.stat-card { background: #fff; border-radius: 16px; padding: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.06); text-align: center; }
+.stat-card .num { font-size: 2.2rem; font-weight: 700; color: #0f3b5e; }
+.stat-card .label { font-size: 0.85rem; color: #718096; margin-top: 0.25rem; }
+.stat-card.riesgo .num { color: #e53e3e; }
+.stat-card.pacientes .num { color: #2b6cb0; }
+.stat-card.medicos .num { color: #2c7a7b; }
+.stat-card.evaluaciones .num { color: #805ad5; }
+
+/* ── Tabla ── */
+.tabla-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; }
+th { font-weight: 600; color: #4a5568; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+tr:hover td { background: #f7fafc; }
+
+/* ── Botones ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1.2rem;
+  border-radius: 8px; font-size: 0.85rem; font-weight: 500; border: none;
+  cursor: pointer; transition: all 0.2s; text-decoration: none;
+}
+.btn-primary { background: #0f3b5e; color: #fff; }
+.btn-primary:hover { background: #1a5a8a; transform: translateY(-1px); }
+.btn-danger { background: #e53e3e; color: #fff; }
+.btn-danger:hover { background: #c53030; }
+.btn-success { background: #2f855a; color: #fff; }
+.btn-success:hover { background: #276749; }
+.btn-outline { background: transparent; color: #0f3b5e; border: 1.5px solid #0f3b5e; }
+.btn-outline:hover { background: #0f3b5e; color: #fff; }
+.btn-sm { padding: 0.35rem 0.8rem; font-size: 0.8rem; }
+
+/* ── Validation ── */
+.field-error input, .field-error select, .field-error textarea { border-color: #e53e3e !important; box-shadow: 0 0 0 3px rgba(229,62,62,0.1) !important; }
+.field-error input:focus, .field-error select:focus { border-color: #e53e3e !important; box-shadow: 0 0 0 3px rgba(229,62,62,0.2) !important; }
+.err-msg { font-size: 0.75rem; color: #e53e3e; margin-top: 0.15rem; display: flex; align-items: center; gap: 0.25rem; }
+.form-error-banner { background: #fff5f5; border: 1px solid #fed7d7; color: #c53030; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; }
+.form-error-banner svg { flex-shrink: 0; }
+
+/* ── Forms ── */
+.form-card { max-width: 600px; margin: 0 auto; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-full { grid-column: 1 / -1; }
+.form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+.form-group label { font-size: 0.8rem; font-weight: 600; color: #4a5568; text-transform: uppercase; letter-spacing: 0.3px; }
+.form-group input, .form-group select {
+  padding: 0.6rem 0.8rem; border: 1.5px solid #e2e8f0; border-radius: 8px;
+  font-size: 0.9rem; font-family: inherit; transition: border-color 0.2s; background: #fff;
+}
+.form-group input:focus, .form-group select:focus { outline: none; border-color: #0f3b5e; box-shadow: 0 0 0 3px rgba(15,59,94,0.1); }
+.form-actions { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem; }
+
+/* ── Resultado ── */
+.banner { padding: 2rem; border-radius: 16px; text-align: center; color: #fff; margin-bottom: 2rem; }
+.banner.alto { background: linear-gradient(135deg, #dc3545, #e74c3c); }
+.banner.bajo { background: linear-gradient(135deg, #28a745, #38d9a9); }
+.banner h2 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+.banner .prob { font-size: 1.1rem; opacity: 0.9; }
+.var-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.var-item { background: #f7fafc; padding: 1rem; border-radius: 10px; text-align: center; }
+.var-item .val { font-size: 1.3rem; font-weight: 700; color: #0f3b5e; }
+.var-item .lbl { font-size: 0.75rem; color: #718096; text-transform: uppercase; letter-spacing: 0.3px; margin-top: 0.2rem; }
+
+/* ── Detail page ── */
+.detail-header { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem; }
+.detail-avatar { width: 64px; height: 64px; border-radius: 50%; background: #0f3b5e; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; }
+.detail-info h2 { font-size: 1.4rem; }
+.detail-info p { color: #718096; font-size: 0.9rem; }
+
+/* ── Charts ── */
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.chart-card { padding: 1rem; }
+.chart-card .section-title { margin-bottom: 0.5rem; }
+
+/* ── Resultado mejorado ── */
+.gauge-wrap { display: flex; flex-direction: column; align-items: center; margin: 1.5rem 0; }
+.risk-meter { width: 100%; height: 20px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin: 0.5rem 0; }
+.risk-meter-fill { height: 100%; border-radius: 10px; transition: width 0.8s ease; }
+.vars-section { margin-bottom: 1.5rem; }
+.vars-section h4 { font-size: 0.85rem; color: #4a5568; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.75rem; }
+
+/* ── Misc ── */
+.section-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: #0f3b5e; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.empty { text-align: center; padding: 3rem; color: #a0aec0; }
+.badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+.badge-alto { background: #fed7d7; color: #c53030; }
+.badge-bajo { background: #c6f6d5; color: #276749; }

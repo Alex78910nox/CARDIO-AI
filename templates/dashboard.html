@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioAI - Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f0f5fa; color: #1a202c; min-height: 100vh; }
+        .topbar { background: linear-gradient(135deg, #0f3b5e 0%, #1a5a8a 100%); color: white; padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 12px rgba(15,59,94,0.15); position: sticky; top: 0; z-index: 100; }
+        .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; letter-spacing: 0.5px; }
+        .brand .heart { color: #ff6b6b; font-size: 26px; }
+        .brand span { color: #63d3c6; }
+        .topbar nav { display: flex; gap: 8px; }
+        .topbar nav a { color: rgba(255,255,255,0.85); text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+        .topbar nav a:hover { background: rgba(255,255,255,0.12); color: white; }
+        .topbar nav a.active { background: rgba(255,255,255,0.15); color: white; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 32px; }
+        .stat-card { background: white; border-radius: 14px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.04); transition: transform 0.2s, box-shadow 0.2s; }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .stat-card .label { font-size: 13px; color: #718096; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .stat-card .value { font-size: 32px; font-weight: 700; color: #0f3b5e; }
+        .stat-card .value.danger { color: #e53e3e; }
+        .stat-card .value.success { color: #38a169; }
+        .stat-card .icon { float: right; font-size: 28px; opacity: 0.15; }
+        .card { background: white; border-radius: 14px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.04); margin-bottom: 24px; }
+        .card h2 { font-size: 17px; color: #0f3b5e; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; font-size: 12px; color: #718096; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; padding: 10px 12px; border-bottom: 2px solid #edf2f7; }
+        td { padding: 12px 12px; border-bottom: 1px solid #edf2f7; font-size: 14px; }
+        tr:last-child td { border-bottom: none; }
+        td a { color: #1a5a8a; text-decoration: none; font-weight: 600; }
+        td a:hover { color: #0f3b5e; text-decoration: underline; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-danger { background: #fff5f5; color: #c53030; }
+        .badge-success { background: #f0fff4; color: #276749; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; background: #0f3b5e; color: white; text-decoration: none; border-radius: 10px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; transition: background 0.2s; }
+        .btn:hover { background: #1a5a8a; }
+        .btn-outline { background: transparent; color: #0f3b5e; border: 1.5px solid #cbd5e0; }
+        .btn-outline:hover { background: #f7fafc; border-color: #0f3b5e; }
+        .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+        .vacio { text-align: center; padding: 40px; color: #a0aec0; font-size: 14px; }
+        @media (max-width: 768px) {
+            .topbar { padding: 0 16px; }
+            .topbar nav a { padding: 6px 10px; font-size: 13px; }
+            .container { padding: 20px 16px; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="brand"><span class="heart">&hearts;</span> Cardio<span>AI</span></div>
+        <nav>
+            <a href="/dashboard" class="active">Dashboard</a>
+            <a href="/pacientes">Pacientes</a>
+            <a href="/medicos">Médicos</a>
+        </nav>
+    </div>
+    <div class="container">
+        <div class="stats">
+            <div class="stat-card">
+                <div class="icon">&#x1F465;</div>
+                <div class="label">Pacientes</div>
+                <div class="value">{{ total_pacientes }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">&#x1FA7A;</div>
+                <div class="label">Médicos</div>
+                <div class="value">{{ total_medicos }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">&#x1F4CB;</div>
+                <div class="label">Evaluaciones</div>
+                <div class="value">{{ total_evaluaciones }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">&#x26A0;</div>
+                <div class="label">Alto Riesgo</div>
+                <div class="value danger">{{ alto_riesgo }}</div>
+            </div>
+        </div>
+
+        {% if pacientes_riesgo %}
+        <div class="card">
+            <h2>&#x26A0; Pacientes con Alto Riesgo</h2>
+            <table>
+                <tr><th>Paciente</th><th>Probabilidad</th><th>Evaluación</th></tr>
+                {% for pac, ev in pacientes_riesgo %}
+                <tr>
+                    <td><a href="/pacientes/{{ pac.id }}">{{ pac.nombre_completo }}</a></td>
+                    <td><span class="badge badge-danger">{{ ev.probabilidad }}%</span></td>
+                    <td><a href="/evaluaciones/{{ ev.id }}">Ver detalle</a></td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <h2>&#x26A1; Acciones Rápidas</h2>
+            <div class="actions">
+                <a href="/pacientes/registrar" class="btn">+ Nuevo Paciente</a>
+                <a href="/medicos/registrar" class="btn btn-outline">+ Nuevo Médico</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

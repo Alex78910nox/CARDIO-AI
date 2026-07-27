@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioAI - Evaluar Paciente</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f5fa; color: #1a202c; }
+        .topbar { background: linear-gradient(135deg, #0f3b5e, #1a5a8a); color: white; padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+        .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; }
+        .brand .heart { color: #ff6b6b; font-size: 26px; }
+        .brand span { color: #63d3c6; }
+        .container { max-width: 720px; margin: 0 auto; padding: 32px 24px; }
+        .card { background: white; border-radius: 16px; padding: 32px; box-shadow: 0 1px 4px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.06); }
+        .card h1 { font-size: 22px; color: #0f3b5e; text-align: center; margin-bottom: 4px; }
+        .sub { text-align: center; color: #718096; font-size: 14px; margin-bottom: 24px; }
+        .sub strong { color: #0f3b5e; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .field { display: flex; flex-direction: column; }
+        .field label { font-size: 13px; font-weight: 600; color: #4a5568; margin-bottom: 5px; }
+        .field input, .field select { padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 14px; font-family: inherit; background: #fcfcfc; transition: border-color 0.2s; }
+        .field input:focus, .field select:focus { outline: none; border-color: #1a5a8a; box-shadow: 0 0 0 3px rgba(26,90,138,0.1); background: white; }
+        .btn { grid-column: span 2; padding: 12px; background: linear-gradient(135deg, #0f3b5e, #1a5a8a); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 4px; }
+        .btn:hover { opacity: 0.92; }
+        .back { display: block; text-align: center; margin-top: 16px; color: #1a5a8a; text-decoration: none; font-size: 14px; }
+        @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .btn { grid-column: 1; } .card { padding: 24px; } }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="brand"><span class="heart">&hearts;</span> Cardio<span>AI</span></div>
+    </div>
+    <div class="container">
+        <div class="card">
+            <h1>Evaluación de Riesgo Cardíaco</h1>
+            <p class="sub">Paciente: <strong>{{ paciente.nombre_completo }}</strong> &middot; {{ paciente.edad }} años</p>
+            <form method="post">
+                <input type="hidden" name="paciente_id" value="{{ paciente.id }}">
+                <div class="grid">
+                    <div class="field"><label>Edad</label><input type="number" name="age" value="{{ paciente.edad }}" required></div>
+                    <div class="field"><label>Presión arterial (mmHg)</label><input type="number" name="trestbps" required></div>
+                    <div class="field"><label>Colesterol (mg/dl)</label><input type="number" name="chol" required></div>
+                    <div class="field"><label>Ayuno &gt; 120 mg/dl</label><select name="fbs"><option value="0">No</option><option value="1">Sí</option></select></div>
+                    <div class="field"><label>FC máxima (bpm)</label><input type="number" name="thalach" required></div>
+                    <div class="field"><label>Angina ejercicio</label><select name="exang"><option value="0">No</option><option value="1">Sí</option></select></div>
+                    <div class="field"><label>ST depression (oldpeak)</label><input type="number" step="0.1" name="oldpeak" required></div>
+                    <div class="field"><label>Vasos coloreados (ca)</label><input type="number" name="ca" min="0" max="4" required></div>
+                    <div class="field"><label>Tipo dolor pecho</label><select name="cp"><option value="0">Angina típica</option><option value="1">Angina atípica</option><option value="2">Dolor no anginal</option><option value="3">Asintomático</option></select></div>
+                    <div class="field"><label>ECG reposo</label><select name="restecg"><option value="0">Normal</option><option value="1">Anomalía ST-T</option><option value="2">Hipertrofia VI</option></select></div>
+                    <div class="field"><label>Pendiente ST</label><select name="slope"><option value="0">Ascendente</option><option value="1">Plana</option><option value="2">Descendente</option></select></div>
+                    <div class="field"><label>Talasanemia</label><select name="thal"><option value="0">Normal</option><option value="1">Defecto fijo</option><option value="2">Defecto reversible</option><option value="3">No determinado</option></select></div>
+                    <button type="submit" class="btn">Predecir Riesgo Cardíaco</button>
+                </div>
+            </form>
+            <a href="/pacientes/{{ paciente.id }}" class="back">&larr; Volver al paciente</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioAI - Registrar Paciente</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f5fa; color: #1a202c; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+        .card { background: white; border-radius: 16px; padding: 36px; box-shadow: 0 1px 4px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.06); width: 100%; max-width: 520px; }
+        .card h1 { font-size: 22px; color: #0f3b5e; text-align: center; margin-bottom: 24px; }
+        .card h1 .heart { color: #ff6b6b; }
+        .field { margin-bottom: 18px; }
+        .field label { display: block; font-size: 13px; font-weight: 600; color: #4a5568; margin-bottom: 5px; }
+        .field input, .field select { width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 14px; font-family: inherit; transition: border-color 0.2s, box-shadow 0.2s; background: #fcfcfc; }
+        .field input:focus, .field select:focus { outline: none; border-color: #1a5a8a; box-shadow: 0 0 0 3px rgba(26,90,138,0.1); background: white; }
+        .name-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; }
+        .btn { width: 100%; padding: 12px; background: linear-gradient(135deg, #0f3b5e, #1a5a8a); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+        .btn:hover { opacity: 0.92; }
+        .back { display: block; text-align: center; margin-top: 16px; color: #1a5a8a; text-decoration: none; font-size: 14px; }
+        .back:hover { text-decoration: underline; }
+        @media (max-width: 500px) { .name-row { grid-template-columns: 1fr; } .card { padding: 24px; } }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1><span class="heart">&hearts;</span> CardioAI — Nuevo Paciente</h1>
+        <form method="post">
+            <div class="name-row">
+                <div class="field"><label>Nombres</label><input name="nombres" required></div>
+                <div class="field"><label>Ap. Paterno</label><input name="apellido_paterno" required></div>
+                <div class="field"><label>Ap. Materno</label><input name="apellido_materno"></div>
+            </div>
+            <div class="field"><label>Edad</label><input type="number" name="edad" required></div>
+            <div class="field"><label>Sexo</label><select name="sexo"><option value="1">Masculino</option><option value="0">Femenino</option></select></div>
+            <div class="field"><label>Teléfono</label><input name="telefono" placeholder="+52 55 1234 5678"></div>
+            <div class="field"><label>Email</label><input type="email" name="email" placeholder="paciente@correo.com"></div>
+            <button type="submit" class="btn">Guardar Paciente</button>
+        </form>
+        <a href="/pacientes" class="back">&larr; Volver</a>
+    </div>
+</body>
+</html>

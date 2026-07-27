@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioAI - Evaluación #{{ evaluacion.id }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f5fa; color: #1a202c; }
+        .topbar { background: linear-gradient(135deg, #0f3b5e, #1a5a8a); color: white; padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+        .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; }
+        .brand .heart { color: #ff6b6b; font-size: 26px; }
+        .brand span { color: #63d3c6; }
+        .topbar nav a { color: rgba(255,255,255,0.85); text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; }
+        .topbar nav a:hover { background: rgba(255,255,255,0.12); color: white; }
+        .container { max-width: 750px; margin: 0 auto; padding: 32px 24px; }
+        .back { color: #1a5a8a; text-decoration: none; font-size: 14px; margin-bottom: 16px; display: inline-flex; align-items: center; gap: 4px; }
+        .back:hover { text-decoration: underline; }
+        .result-banner { border-radius: 14px; padding: 28px; text-align: center; margin-bottom: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+        .result-banner.danger { background: linear-gradient(135deg, #fff5f5, #fed7d7); color: #c53030; }
+        .result-banner.success { background: linear-gradient(135deg, #f0fff4, #c6f6d5); color: #276749; }
+        .result-banner .prob { font-size: 48px; font-weight: 800; line-height: 1; }
+        .result-banner .label { font-size: 18px; font-weight: 600; margin-top: 8px; }
+        .card { background: white; border-radius: 14px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.04); margin-bottom: 24px; }
+        .card h2 { font-size: 17px; color: #0f3b5e; margin-bottom: 16px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 32px; }
+        .item { padding: 8px 0; border-bottom: 1px solid #f7fafc; display: flex; justify-content: space-between; }
+        .item .label { color: #718096; font-size: 14px; }
+        .item .value { font-weight: 600; color: #2d3748; font-size: 14px; }
+        .actions { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; cursor: pointer; }
+        .btn-primary { background: #0f3b5e; color: white; }
+        .btn-primary:hover { background: #1a5a8a; }
+        .btn-success { background: #38a169; color: white; }
+        .btn-success:hover { background: #2f855a; }
+        .btn-purple { background: #6b46c1; color: white; }
+        .btn-purple:hover { background: #553c9a; }
+        .consulta-item { padding: 14px; border-bottom: 1px solid #edf2f7; }
+        .consulta-item:last-child { border-bottom: none; }
+        .consulta-item .medico { font-weight: 600; }
+        .consulta-item .fecha { color: #a0aec0; font-size: 13px; }
+        @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="brand"><span class="heart">&hearts;</span> Cardio<span>AI</span></div>
+        <nav><a href="/pacientes/{{ evaluacion.paciente_id }}">Volver al paciente</a></nav>
+    </div>
+    <div class="container">
+        <a href="/pacientes/{{ evaluacion.paciente_id }}" class="back">&larr; Paciente</a>
+
+        <div class="result-banner {{ 'danger' if evaluacion.prediccion == 1 else 'success' }}">
+            <div class="prob">{{ evaluacion.probabilidad }}%</div>
+            <div class="label">{{ 'Requiere atención cardiológica urgente' if evaluacion.prediccion == 1 else 'Riesgo bajo — Sin urgencia' }}</div>
+        </div>
+
+        <div class="card">
+            <h2>Valores de la Evaluación</h2>
+            <div class="grid">
+                <div class="item"><span class="label">Edad</span><span class="value">{{ evaluacion.edad }} años</span></div>
+                <div class="item"><span class="label">Sexo</span><span class="value">{{ 'Masculino' if evaluacion.sex == 1 else 'Femenino' }}</span></div>
+                <div class="item"><span class="label">Tipo dolor pecho</span><span class="value">{{ evaluacion.cp }}</span></div>
+                <div class="item"><span class="label">Presión arterial</span><span class="value">{{ evaluacion.trestbps }} mmHg</span></div>
+                <div class="item"><span class="label">Colesterol</span><span class="value">{{ evaluacion.chol }} mg/dl</span></div>
+                <div class="item"><span class="label">Ayuno &gt; 120</span><span class="value">{{ 'Sí' if evaluacion.fbs else 'No' }}</span></div>
+                <div class="item"><span class="label">ECG reposo</span><span class="value">{{ evaluacion.restecg }}</span></div>
+                <div class="item"><span class="label">FC máxima</span><span class="value">{{ evaluacion.thalach }} bpm</span></div>
+                <div class="item"><span class="label">Angina ejercicio</span><span class="value">{{ 'Sí' if evaluacion.exang else 'No' }}</span></div>
+                <div class="item"><span class="label">Oldpeak</span><span class="value">{{ evaluacion.oldpeak }}</span></div>
+                <div class="item"><span class="label">Pendiente ST</span><span class="value">{{ evaluacion.slope }}</span></div>
+                <div class="item"><span class="label">Vasos (ca)</span><span class="value">{{ evaluacion.ca }}</span></div>
+                <div class="item"><span class="label">Thal</span><span class="value">{{ evaluacion.thal }}</span></div>
+            </div>
+            <div class="actions">
+                <a href="/pdf/{{ evaluacion.id }}" class="btn btn-success" target="_blank">Descargar PDF</a>
+                <a href="/consultas/crear?paciente_id={{ evaluacion.paciente_id }}&evaluacion_id={{ evaluacion.id }}" class="btn btn-purple">Registrar Consulta</a>
+            </div>
+        </div>
+
+        {% if consultas %}
+        <div class="card">
+            <h2>Consultas</h2>
+            {% for c in consultas %}
+            <div class="consulta-item">
+                <div class="medico">{{ c.medico.nombre_completo }}</div>
+                <div style="margin-top:4px;color:#4a5568;">{{ c.diagnostico or 'Sin diagnóstico' }}</div>
+                {% if c.tratamiento_recomendado %}<div style="margin-top:4px;font-size:13px;color:#718096;">Tratamiento: {{ c.tratamiento_recomendado }}</div>{% endif %}
+                <div class="fecha">{{ c.fecha.strftime('%d/%m/%Y') }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

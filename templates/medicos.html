@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioAI - Médicos</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f5fa; color: #1a202c; }
+        .topbar { background: linear-gradient(135deg, #0f3b5e, #1a5a8a); color: white; padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 12px rgba(15,59,94,0.15); }
+        .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; }
+        .brand .heart { color: #ff6b6b; font-size: 26px; }
+        .brand span { color: #63d3c6; }
+        .topbar nav a { color: rgba(255,255,255,0.85); text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; margin-left: 4px; }
+        .topbar nav a:hover { background: rgba(255,255,255,0.12); color: white; }
+        .topbar nav a.active { background: rgba(255,255,255,0.15); }
+        .container { max-width: 1000px; margin: 0 auto; padding: 32px 24px; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .page-header h1 { font-size: 24px; color: #0f3b5e; }
+        .back { color: #1a5a8a; text-decoration: none; font-size: 14px; margin-bottom: 16px; display: inline-flex; align-items: center; gap: 4px; }
+        .back:hover { text-decoration: underline; }
+        table { width: 100%; background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.04); }
+        th { text-align: left; font-size: 12px; color: #718096; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; padding: 14px 16px; background: #f8fafc; border-bottom: 2px solid #edf2f7; }
+        td { padding: 14px 16px; border-bottom: 1px solid #edf2f7; font-size: 14px; }
+        tr:last-child td { border-bottom: none; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; background: #0f3b5e; color: white; text-decoration: none; border-radius: 10px; font-size: 14px; font-weight: 600; }
+        .btn:hover { background: #1a5a8a; }
+        .vacio { text-align: center; padding: 48px; color: #a0aec0; }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="brand"><span class="heart">&hearts;</span> Cardio<span>AI</span></div>
+        <nav><a href="/dashboard">Dashboard</a><a href="/pacientes">Pacientes</a><a href="/medicos" class="active">Médicos</a></nav>
+    </div>
+    <div class="container">
+        <a href="/dashboard" class="back">&larr; Dashboard</a>
+        <div class="page-header">
+            <h1>Médicos</h1>
+            <a href="/medicos/registrar" class="btn">+ Nuevo Médico</a>
+        </div>
+        <table>
+            <tr><th>Nombre</th><th>Especialidad</th><th>Licencia</th><th>Hospital</th></tr>
+            {% for m in medicos %}
+            <tr>
+                <td>{{ m.nombre_completo }}</td>
+                <td>{{ m.especialidad or '-' }}</td>
+                <td>{{ m.numero_licencia or '-' }}</td>
+                <td>{{ m.hospital or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="vacio">No hay médicos registrados</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</body>
+</html>

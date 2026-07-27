@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioAI - Resultado</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f5fa; color: #1a202c; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+        .card { background: white; border-radius: 16px; padding: 40px; box-shadow: 0 1px 4px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.06); width: 100%; max-width: 480px; text-align: center; }
+        .brand { font-size: 20px; font-weight: 700; margin-bottom: 24px; color: #0f3b5e; }
+        .brand .heart { color: #ff6b6b; }
+        .brand span { color: #14a88e; }
+        .result-badge { display: inline-block; padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+        .result-badge.danger { background: #fff5f5; color: #c53030; }
+        .result-badge.success { background: #f0fff4; color: #276749; }
+        .prob { font-size: 56px; font-weight: 800; color: #0f3b5e; line-height: 1; margin: 8px 0; }
+        .prob-label { color: #718096; font-size: 14px; margin-bottom: 24px; }
+        .result-text { font-size: 18px; font-weight: 600; padding: 16px; border-radius: 12px; margin-bottom: 28px; }
+        .result-text.danger { background: linear-gradient(135deg, #fff5f5, #fed7d7); color: #c53030; }
+        .result-text.success { background: linear-gradient(135deg, #f0fff4, #c6f6d5); color: #276749; }
+        .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 11px 22px; border-radius: 10px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; }
+        .btn-primary { background: #0f3b5e; color: white; }
+        .btn-primary:hover { background: #1a5a8a; }
+        .btn-success { background: #38a169; color: white; }
+        .btn-success:hover { background: #2f855a; }
+        .btn-purple { background: #6b46c1; color: white; }
+        .btn-purple:hover { background: #553c9a; }
+        .btn-outline { background: transparent; color: #0f3b5e; border: 1.5px solid #cbd5e0; }
+        .btn-outline:hover { border-color: #0f3b5e; background: #f7fafc; }
+        .footer-link { display: block; margin-top: 20px; color: #718096; font-size: 13px; text-decoration: none; }
+        .footer-link:hover { color: #0f3b5e; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="brand"><span class="heart">&hearts;</span> Cardio<span>AI</span></div>
+        <div class="result-badge {{ 'danger' if evaluacion.prediccion == 1 else 'success' }}">{{ 'Alto Riesgo' if evaluacion.prediccion == 1 else 'Riesgo Bajo' }}</div>
+        <div class="prob">{{ riesgo }}%</div>
+        <div class="prob-label">Probabilidad de riesgo cardíaco</div>
+        <div class="result-text {{ 'danger' if evaluacion.prediccion == 1 else 'success' }}">{{ resultado }}</div>
+        <div class="actions">
+            <a href="/pdf/{{ evaluacion.id }}" class="btn btn-success" target="_blank">Descargar PDF</a>
+            <a href="/consultas/crear?paciente_id={{ paciente_id }}&evaluacion_id={{ evaluacion.id }}" class="btn btn-purple">Registrar Consulta</a>
+            <a href="/pacientes/{{ paciente_id }}" class="btn btn-primary">Ver Paciente</a>
+        </div>
+        <a href="/dashboard" class="footer-link">&larr; Volver al Dashboard</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+scikit-learn
+pandas
+jinja2
+python-multipart
+reportlab
+joblib
+sqlalchemy
+psycopg2-binary
+
